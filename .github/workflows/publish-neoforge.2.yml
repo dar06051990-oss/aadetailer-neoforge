@@ -1,0 +1,52 @@
+name: Publish ADetailer NeoForge v25.3.0-neoforge.2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-neoforge.2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify integrated fixes
+        shell: bash
+        run: |
+          test ! -f ADetailer_Reference_Fix_V2.bat
+          python -m py_compile 'scripts/!adetailer.py' aaaaaa/reference_guard.py aaaaaa/inpaint_size.py
+          grep -Fq 'with suspend_reference_modes(' 'scripts/!adetailer.py'
+          python -m pip install pytest
+          python -m pytest --noconftest -q tests/test_reference_guard.py tests/test_anima_reference.py tests/test_inpaint_size.py
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          tag=v25.3.0-neoforge.2
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; no changes made."
+            exit 0
+          fi
+          cat > /tmp/adetailer-release-notes.md <<'EOF'
+          ## Forge Neo reference-mode compatibility
+
+          - Integrates Reference Fix V2 directly into the extension. No separate BAT patch is needed.
+          - Temporarily disables reference editing during ADetailer inpainting for ANIMA, Krea 2 and MOSS Image.
+          - Restores original reference settings and per-job overrides, including on exceptions.
+          - Leaves Qwen 2.1 and Klein unchanged in normal inpaint jobs.
+          - Preserves the previous VAE-aligned inpaint size fix.
+          - Adds focused regression tests for reference-mode handling.
+
+          Update the extension through Git and restart Forge. Full GPU integration testing of this release remains separate from the automated unit tests.
+          EOF
+          gh release create "$tag" --target "$GITHUB_SHA" --title "ADetailer NeoForge v25.3.0-neoforge.2" --notes-file /tmp/adetailer-release-notes.md --latest
