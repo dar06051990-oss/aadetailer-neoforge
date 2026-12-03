@@ -1,5 +1,12 @@
 # Changelog
 
+## Forge Neo compatibility update (2026-12-03)
+
+- Extend the ANIMA reference guard to Krea 2 and MOSS Image during ADetailer inpainting.
+- Restore temporary options and inner-job overrides even on errors.
+- Leave Qwen 2.1 and Klein unchanged. Retain the VAE-aligned size fix.
+- Integrate the previously separate V2 patch directly into the extension.
+
 ## 2025-03-10
 
 - v25.3.0

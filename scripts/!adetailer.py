@@ -15,7 +15,7 @@ from PIL import Image, ImageChops
 from rich import print  # noqa: A004  Shadowing built-in 'print'
 
 import modules
-from aaaaaa.anima_reference import suspend_anima_reference
+from aaaaaa.reference_guard import suspend_reference_modes
 from aaaaaa.conditional import create_binary_mask, schedulers
 from aaaaaa.helper import (
     PPImage,
@@ -1098,15 +1098,13 @@ class AfterDetailerScript(scripts.Script):
             p2.subseed = self.get_each_tab_seed(subseed, j)
 
             try:
-                # ADetailer needs ordinary inpaint, not ANIMA Edit. Its
-                # reference path can concatenate latents of different sizes.
-                with suspend_anima_reference(
-                    opts,
-                    p2.sd_model,
-                    checkpoint_override=bool(p2.override_settings.get("sd_model_checkpoint")),
+                # ADetailer requires normal inpainting, not reference editing.
+                with suspend_reference_modes(
+                    opts, p2.sd_model, override_settings=p2.override_settings,
                 ) as reference_suspended:
                     if reference_suspended:
-                        print("[-] ADetailer: ANIMA Reference temporarily disabled for inpaint")
+                        print("[-] ADetailer: Reference temporarily disabled for inpaint: "
+                              + ", ".join(reference_suspended))
                     processed = process_images(p2)
             except NansException as e:
                 msg = f"[-] ADetailer: 'NansException' occurred with {ordinal(n + 1)} settings.\n{e}"
