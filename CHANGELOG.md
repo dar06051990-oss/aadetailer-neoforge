@@ -1,5 +1,13 @@
 # Changelog
 
+## v25.3.0-neoforge.3 (2026-12-15)
+
+- Add bounded conditioning reuse and conservative prompt prewarm.
+- Scope reference state and support separate checkpoint, VAE and text encoders through Forge's loader.
+- Restore main model and target Shift correctly; add searchable checkpoint paths and optional local color matching.
+- Fix sequential whole-image masks after a canvas resize, including the second face in Img2img.
+- Make detailed diagnostics opt-in. See [release notes](NEOFORGE-RELEASE.md).
+
 ## Forge Neo compatibility update (2026-12-03)
 
 - Extend the ANIMA reference guard to Krea 2 and MOSS Image during ADetailer inpainting.

@@ -1,0 +1,39 @@
+name: Publish ADetailer NeoForge v25.3.0-neoforge.3
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-neoforge.3.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'dar06051990-oss/aadetailer-neoforge' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify published source
+        run: |
+          python -m compileall -q aaaaaa adetailer scripts tests
+          test -f NEOFORGE-RELEASE.md
+          test -f aaaaaa/ad_sequential_masks.py
+          test -f aaaaaa/ad_color_matching.py
+      - name: Publish stable release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          tag=v25.3.0-neoforge.3
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; no changes made."
+            exit 0
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "ADetailer NeoForge v25.3.0-neoforge.3" --notes-file NEOFORGE-RELEASE.md --latest

@@ -16,6 +16,10 @@ Potential future features:
 
 ADetailer temporarily switches ANIMA, Krea 2 and MOSS Image to ordinary inpainting, restoring their reference settings afterwards (including on errors). Qwen 2.1 and Klein are unchanged. The previous VAE-aligned inpaint size fix is retained. The fix is integrated into the extension; no separate BAT patch is required.
 
+## NeoForge compatibility update — v25.3.0-neoforge.3
+
+Text-conditioning cache and prewarm, separate checkpoint/VAE/text encoders, optional color matching, searchable model paths, and sequential whole-image mask alignment. See [release notes](NEOFORGE-RELEASE.md) for verified configurations and limitations.
+
 # ADetailer
 
 ADetailer is an extension for the stable diffusion webui that does automatic masking and inpainting. It is similar to the Detection Detailer.
